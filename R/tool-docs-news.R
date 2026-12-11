@@ -316,7 +316,8 @@ extract_relevant_news <- function(news_html, search_term) {
     return(NA_character_)
   }
 
-  res <- map_chr(all_elements[has_text], as.character)
+  # Qualify with base:: — see the comment in simplify_help_page_arguments().
+  res <- map_chr(all_elements[has_text], base::as.character)
   is_li <- grepl("^<li>", res, fixed = TRUE)
   res[is_li] <- paste0("<ul>", res[is_li], "</ul>")
   paste(res, collapse = "\n")
