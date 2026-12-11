@@ -591,11 +591,22 @@ test_that("btw_tool_run_r() extras survive shinychat history serialization", {
   expect_equal(contents[[1]]@text, "x <- sample(1:100, 10); x")
 })
 
-test_that("btw_tool_run_r() drops non-serializable extra$data", {
+test_that("btw_tool_run_r() keeps only serializable values in extra$data", {
   skip_if_not_installed("evaluate")
 
   res <- btw_tool_run_r_impl('ellmer::ContentText("hi")')
-  expect_null(res@extra$data)
+  # Values that jsonlite can't serialize are dropped; whether serializeJSON()
+  # handles S7 objects varies by R version, so assert the invariant rather
+  # than a platform-specific outcome.
+  data_is_safe <- is.null(res@extra$data) ||
+    tryCatch(
+      {
+        jsonlite::serializeJSON(res@extra$data)
+        TRUE
+      },
+      error = function(e) FALSE
+    )
+  expect_true(data_is_safe)
 
   recorded <- ellmer::contents_record(ellmer::Turn(
     role = "assistant",
