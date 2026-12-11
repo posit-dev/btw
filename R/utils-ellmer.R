@@ -210,19 +210,6 @@ ellmer_ToolBuiltIn <- function() {
   asNamespace("ellmer")[["ToolBuiltIn"]]
 }
 
-BtwToolBuiltIn <- tryCatch(
-  S7::new_class(
-    "BtwToolBuiltIn",
-    parent = ellmer_ToolBuiltIn(),
-    properties = list(
-      title = S7::class_character,
-      description = S7::class_character,
-      annotations = S7::class_list
-    )
-  ),
-  error = function(e) NULL
-)
-
 built_in_tool_info <- function(name) {
   switch(
     name,
@@ -245,9 +232,14 @@ built_in_tool_info <- function(name) {
   )
 }
 
+# Give provider built-in tools (web_search, web_fetch, ...) the display
+# metadata btw's tool UI expects. ellmer's ToolBuiltIn class is not exported,
+# and S7 >= 1.0.0 refuses to create subclasses of unexported classes from
+# other packages, so we annotate the built-in tools in place instead of
+# subclassing them.
 wrap_built_in_tools <- function(client) {
   ToolBuiltIn <- ellmer_ToolBuiltIn()
-  if (is.null(ToolBuiltIn) || is.null(BtwToolBuiltIn)) {
+  if (is.null(ToolBuiltIn)) {
     return(invisible(client))
   }
 
@@ -256,23 +248,19 @@ wrap_built_in_tools <- function(client) {
     if (!S7::S7_inherits(tool, ToolBuiltIn)) {
       return(tool)
     }
-    if (S7::S7_inherits(tool, BtwToolBuiltIn)) {
+    if (identical(tool@annotations$btw_group, "built-in")) {
       return(tool)
     }
     info <- built_in_tool_info(tool@name)
-    BtwToolBuiltIn(
-      name = tool@name,
-      json = tool@json,
+    tool@description <- info$description
+    tool@annotations <- compact(list(
       title = info$title,
-      description = info$description,
-      annotations = compact(list(
-        title = info$title,
-        btw_group = "built-in",
-        icon = tool_group_icon("built-in"),
-        read_only_hint = info$read_only_hint,
-        open_world_hint = info$open_world_hint
-      ))
-    )
+      btw_group = "built-in",
+      icon = tool_group_icon("built-in"),
+      read_only_hint = info$read_only_hint,
+      open_world_hint = info$open_world_hint
+    ))
+    tool
   })
   client$set_tools(tools)
   invisible(client)

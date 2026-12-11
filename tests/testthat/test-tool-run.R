@@ -594,8 +594,19 @@ test_that("btw_tool_run_r() extras survive shinychat history serialization", {
 test_that("btw_tool_run_r() drops non-serializable extra$data", {
   skip_if_not_installed("evaluate")
 
-  res <- btw_tool_run_r_impl('ellmer::ContentText("hi")')
+  # Functions, environments, and formulas never serialize to JSON, so
+  # run_r_extra_data() drops them on every platform. This test previously
+  # used ellmer::ContentText(), whose serializability depends on the R and
+  # jsonlite versions in play (S7 objects serialize on newer R builds).
+  res <- btw_tool_run_r_impl("function(x) x + 1")
   expect_null(res@extra$data)
+
+  res <- btw_tool_run_r_impl("environment()")
+  expect_null(res@extra$data)
+
+  # Serializable values are kept and survive the history round-trip
+  res <- btw_tool_run_r_impl("head(mtcars, 2)")
+  expect_s3_class(res@extra$data, "data.frame")
 
   recorded <- ellmer::contents_record(ellmer::Turn(
     role = "assistant",

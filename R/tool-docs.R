@@ -393,7 +393,12 @@ simplify_help_page_arguments <- function(html) {
     # This includes lists, multiple paragraphs, code blocks, etc.
     children <- xml2::xml_children(cells[[2]])
     if (length(children) > 0) {
-      description <- paste(map_chr(children, as.character), collapse = "\n")
+      # Qualify with base:: — when an S7 method is registered for a base
+      # generic, S7 leaves a placeholder in the package namespace that shadows
+      # the generic in value position (S7 >= 1.0.0, #364). S7_on_build() in
+      # zzz.R removes it at load time; this guard keeps the value-position use
+      # safe regardless.
+      description <- paste(map_chr(children, base::as.character), collapse = "\n")
     } else {
       # Fallback for simple text content
       description <- paste0("<p>", xml2::xml_text(cells[[2]]), "</p>")

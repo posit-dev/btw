@@ -119,7 +119,6 @@ test_that("built_in_tool_info() returns sensible defaults for unknown tools", {
 
 test_that("wrap_built_in_tools() wraps ToolBuiltIn tools", {
   skip_if(is.null(ellmer_ToolBuiltIn()), "ellmer ToolBuiltIn not available")
-  skip_if(is.null(BtwToolBuiltIn), "BtwToolBuiltIn class not available")
 
   withr::local_envvar(ANTHROPIC_API_KEY = "beep")
   ch <- ellmer::chat_anthropic()
@@ -132,15 +131,14 @@ test_that("wrap_built_in_tools() wraps ToolBuiltIn tools", {
   tools <- ch$get_tools()
 
   expect_length(tools, 1)
-  expect_true(S7::S7_inherits(tools[[1]], BtwToolBuiltIn))
-  expect_equal(tools[[1]]@title, "Web Search")
+  expect_s3_class(tools[[1]], "ellmer::ToolBuiltIn")
+  expect_equal(tools[[1]]@annotations$title, "Web Search")
   expect_equal(tools[[1]]@annotations$btw_group, "built-in")
   expect_true(tools[[1]]@annotations$read_only_hint)
 })
 
 test_that("wrap_built_in_tools() does not modify non-built-in tools", {
   skip_if(is.null(ellmer_ToolBuiltIn()), "ellmer ToolBuiltIn not available")
-  skip_if(is.null(BtwToolBuiltIn), "BtwToolBuiltIn class not available")
 
   withr::local_envvar(ANTHROPIC_API_KEY = "beep")
   ch <- ellmer::chat_anthropic()
@@ -154,12 +152,11 @@ test_that("wrap_built_in_tools() does not modify non-built-in tools", {
 
   expect_length(tools, 1)
   expect_s3_class(tools[[1]], "ellmer::ToolDef")
-  expect_false(S7::S7_inherits(tools[[1]], BtwToolBuiltIn))
+  expect_equal(tools[[1]]@annotations$btw_group, "docs")
 })
 
 test_that("wrap_built_in_tools() is idempotent", {
   skip_if(is.null(ellmer_ToolBuiltIn()), "ellmer ToolBuiltIn not available")
-  skip_if(is.null(BtwToolBuiltIn), "BtwToolBuiltIn class not available")
 
   withr::local_envvar(ANTHROPIC_API_KEY = "beep")
   ch <- ellmer::chat_anthropic()
@@ -175,15 +172,15 @@ test_that("wrap_built_in_tools() is idempotent", {
   second_pass <- ch$get_tools()
 
   expect_equal(length(first_pass), length(second_pass))
-  expect_equal(first_pass[[1]]@title, second_pass[[1]]@title)
+  expect_equal(first_pass[[1]]@annotations$title, second_pass[[1]]@annotations$title)
 })
 
-test_that("wrap_built_in_tools() degrades gracefully when BtwToolBuiltIn is NULL", {
+test_that("wrap_built_in_tools() degrades gracefully without ellmer ToolBuiltIn", {
   withr::local_envvar(ANTHROPIC_API_KEY = "beep")
   ch <- ellmer::chat_anthropic()
   ch$set_tools(list())
 
-  local_mocked_bindings(BtwToolBuiltIn = NULL)
+  local_mocked_bindings(ellmer_ToolBuiltIn = function() NULL)
   expect_no_error(wrap_built_in_tools(ch))
   expect_length(ch$get_tools(), 0)
 })
