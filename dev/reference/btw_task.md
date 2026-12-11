@@ -123,8 +123,8 @@ Analyze the {{ package_name }} package and create a summary.
 
 # Task with template interpolation
 btw_task(tmp_task_file, package_name = "dplyr", mode = "tool")
-#> # <ellmer::ToolDef> btw_task_file19652aaadeb4(prompt)
-#> # @name: btw_task_file19652aaadeb4
+#> # <ellmer::ToolDef> btw_task_file1d6b16520ea0(prompt)
+#> # @name: btw_task_file1d6b16520ea0
 #> # @description: Analyze the dplyr package and create a summary.
 #> # @convert: TRUE
 #> #
@@ -145,8 +145,8 @@ btw_task(tmp_task_file, package_name = "dplyr", mode = "tool")
 #>         this_client$chat("Please complete the task as instructed.")
 #>     }
 #> }
-#> <bytecode: 0x55f540dd1e78>
-#> <environment: 0x55f540d64e98>
+#> <bytecode: 0x5bfba670dc18>
+#> <environment: 0x5bfba670bda0>
 
 # Include additional context
 btw_task(
@@ -155,8 +155,8 @@ btw_task(
   mtcars,  # Additional context
   mode = "tool"
 )
-#> # <ellmer::ToolDef> btw_task_file19652aaadeb4(prompt)
-#> # @name: btw_task_file19652aaadeb4
+#> # <ellmer::ToolDef> btw_task_file1d6b16520ea0(prompt)
+#> # @name: btw_task_file1d6b16520ea0
 #> # @description: Analyze the ggplot2 package and create a summary.
 #> # @convert: TRUE
 #> #
@@ -177,6 +177,6 @@ btw_task(
 #>         this_client$chat("Please complete the task as instructed.")
 #>     }
 #> }
-#> <bytecode: 0x55f540dd1e78>
-#> <environment: 0x55f54a0f0b00>
+#> <bytecode: 0x5bfba670dc18>
+#> <environment: 0x5bfbaaa842d0>
 ```

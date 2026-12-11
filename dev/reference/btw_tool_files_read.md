@@ -88,7 +88,7 @@ withr::with_tempdir({
 #> <btw::BtwTextFileToolResult>
 #>  @ value  : chr "1:3d1|\"\",\"mpg\",\"cyl\",\"disp\",\"hp\",\"drat\",\"wt\",\"qsec\",\"vs\",\"am\",\"gear\",\"carb\"\n2:b7f|\"Ma"| __truncated__
 #>  @ error  : NULL
-#>  @ extra  :List of 2
+#>  @ extra  : List of 2
 #>  .. $ path   : 'fs_path' chr "mtcars.csv"
 #>  .. $ display:List of 5
 #>  ..  ..$ markdown   : chr "```csv\n\"\",\"mpg\",\"cyl\",\"disp\",\"hp\",\"drat\",\"wt\",\"qsec\",\"vs\",\"am\",\"gear\",\"carb\"\n\"Mazda "| __truncated__

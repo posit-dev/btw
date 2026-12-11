@@ -75,7 +75,7 @@ btw_tool_docs_package_help_topics("btw")
 #> <btw::BtwToolResult>
 #>  @ value  : chr "```json\n[\n  {\"topic_id\":\"btw\",\"title\":\"Plain-text descriptions of R objects\",\"aliases\":[\"btw\"]},\"| __truncated__
 #>  @ error  : NULL
-#>  @ extra  :List of 2
+#>  @ extra  : List of 2
 #>  .. $ data   : tibble [58 × 3] (S3: tbl_df/tbl/data.frame)
 #>  ..  ..$ topic_id: chr [1:58] "btw" "btw-config" "btw-package" "btw_agent_tool" ...
 #>  ..  ..$ title   : chr [1:58] "Plain-text descriptions of R objects" "Where btw looks for configuration" "btw: A Toolkit for Connecting R and Large Language Models" "Create a custom agent tool from a markdown file" ...
@@ -148,7 +148,7 @@ btw_tool_docs_help_page("btw", "btw")
 #> <btw::BtwHelpPageToolResult>
 #>  @ value  : chr "## `help(package = \"btw\", \"btw\")`\n\n### Plain-text descriptions of R objects\n\n#### Description\n\nThis f"| __truncated__
 #>  @ error  : NULL
-#>  @ extra  :List of 4
+#>  @ extra  : List of 4
 #>  .. $ help_text: chr [1:93] "" "### Plain-text descriptions of R objects" "" "#### Description" ...
 #>  .. $ topic    : chr "btw"
 #>  .. $ package  : chr "btw"

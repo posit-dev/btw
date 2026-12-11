@@ -2,6 +2,10 @@
 
 ## btw (development version)
 
+## btw 1.5.1
+
+### New features
+
 - [`btw_client()`](https://posit-dev.github.io/btw/dev/reference/btw_client.md)
   and
   [`btw_app()`](https://posit-dev.github.io/btw/dev/reference/btw_client.md)
@@ -33,6 +37,44 @@
   `list(project = path)`; use `list(project = path, user = FALSE)` to
   use only that file.
 
+- Package tests now support a compact reporter that shows per-file
+  progress, timing, warning and failure details, and final counts.
+  `btw pkg test` uses it by default, while
+  [`btw_tool_pkg_test()`](https://posit-dev.github.io/btw/dev/reference/btw_tool_pkg_test.md)
+  defaults to concise output for non-streaming clients; both accept
+  other testthat reporter names
+  ([\#220](https://github.com/posit-dev/btw/issues/220)).
+
+- New vignettes:
+  [`vignette("btw-md")`](https://posit-dev.github.io/btw/dev/articles/btw-md.md)
+  explains the `btw.md` configuration format, and
+  [`vignette("custom-agents")`](https://posit-dev.github.io/btw/dev/articles/custom-agents.md)
+  builds on it to create custom agents.
+
+### Bug fixes
+
+- btw 1.5.0 errored when rendering help pages and searching package NEWS
+  when installed alongside S7 \>= 1.0.0, which leaves a placeholder
+  binding for the generic in the package namespace when an S7 method is
+  registered for a base generic. In value position —
+  e.g. `map_chr(x, as.character)` — the placeholder shadowed
+  [`base::as.character()`](https://rdrr.io/r/base/character.html). btw
+  now removes these placeholders at load time via `S7_on_build()`, and
+  the affected call sites use
+  [`base::as.character()`](https://rdrr.io/r/base/character.html)
+  explicitly ([\#240](https://github.com/posit-dev/btw/issues/240)).
+
+- Provider built-in tools (e.g. `web_search` and `web_fetch`) are now
+  annotated in place instead of being wrapped in a `BtwToolBuiltIn`
+  subclass. The subclass could not be created in the installed package
+  because S7 \>= 1.0.0 requires parent classes from other packages to be
+  exported and ellmer does not export `ToolBuiltIn`, which disabled
+  built-in tool metadata in
+  [`btw_app()`](https://posit-dev.github.io/btw/dev/reference/btw_client.md)
+  and produced an `R CMD check` note. Tool metadata is unchanged:
+  built-in tools carry a `btw_group = "built-in"` annotation with a
+  `title`, icon, and read-only/open-world hints.
+
 - `path_find_in_project()` now stops its upward search at the home
   directory
   ([`fs::path_home()`](https://fs.r-lib.org/reference/path_expand.html)
@@ -45,17 +87,6 @@
   included twice — once as the project file and once as the user-level
   config ([\#225](https://github.com/posit-dev/btw/issues/225)).
 
-- Updates for compatibility with S7 \> 0.2.2.
-
-- Documentation examples, the `btw.md` front matter in the
-  [`btw_task_create_btw_md()`](https://posit-dev.github.io/btw/dev/reference/btw_task_create_btw_md.md)
-  prompt, and the
-  [`btw_client()`](https://posit-dev.github.io/btw/dev/reference/btw_client.md)
-  error message now use `claude-sonnet-5-5` instead of `claude-sonnet-4`
-  and `claude-sonnet-4-20250514`, which Anthropic retired on 2026-06-15.
-  The Bedrock examples now use current model ids as well
-  ([\#241](https://github.com/posit-dev/btw/issues/241)).
-
 - `btw_client(path_btw = ...)` no longer duplicates instructions when
   `path_btw` is set explicitly to the same file as the user-level
   `btw.md` ([\#225](https://github.com/posit-dev/btw/issues/225)).
@@ -66,11 +97,11 @@
   search early, and project roots marked only by an `*.Rproj` file could
   be walked past ([\#225](https://github.com/posit-dev/btw/issues/225)).
 
-- New vignettes:
-  [`vignette("btw-md")`](https://posit-dev.github.io/btw/dev/articles/btw-md.md)
-  explains the `btw.md` configuration format, and
-  [`vignette("custom-agents")`](https://posit-dev.github.io/btw/dev/articles/custom-agents.md)
-  builds on it to create custom agents.
+- [`btw_mcp_server()`](https://posit-dev.github.io/btw/dev/reference/mcp.md)
+  no longer errors when `tools` is a character vector naming more than
+  one tool group, e.g. `btw_mcp_server(c("docs", "env", "sessioninfo"))`
+  ([@taekop](https://github.com/taekop),
+  [\#206](https://github.com/posit-dev/btw/issues/206)).
 
 - The `btw.md` template created by
   [`use_btw_md()`](https://posit-dev.github.io/btw/dev/reference/use_btw_md.md)
@@ -83,23 +114,22 @@
   values, `options` are merged, and both sets of instructions are
   included.
 
+### Other changes
+
+- Updates for compatibility with S7 \> 0.2.2.
+
+- Documentation examples, the `btw.md` front matter in the
+  [`btw_task_create_btw_md()`](https://posit-dev.github.io/btw/dev/reference/btw_task_create_btw_md.md)
+  prompt, and the
+  [`btw_client()`](https://posit-dev.github.io/btw/dev/reference/btw_client.md)
+  error message now use `claude-sonnet-5-5` instead of `claude-sonnet-4`
+  and `claude-sonnet-4-20250514`, which Anthropic retired on 2026-06-15.
+  The Bedrock examples now use current model ids as well
+  ([\#241](https://github.com/posit-dev/btw/issues/241)).
+
 - Skill listings in the system prompt now use compact YAML-style entries
   instead of `<skill>` XML blocks, reducing prompt tokens while
   conveying the same information.
-
-- Package tests now support a compact reporter that shows per-file
-  progress, timing, warning and failure details, and final counts.
-  `btw pkg test` uses it by default, while
-  [`btw_tool_pkg_test()`](https://posit-dev.github.io/btw/dev/reference/btw_tool_pkg_test.md)
-  defaults to concise output for non-streaming clients; both accept
-  other testthat reporter names
-  ([\#220](https://github.com/posit-dev/btw/issues/220)).
-
-- [`btw_mcp_server()`](https://posit-dev.github.io/btw/dev/reference/mcp.md)
-  no longer errors when `tools` is a character vector naming more than
-  one tool group, e.g. `btw_mcp_server(c("docs", "env", "sessioninfo"))`
-  ([@taekop](https://github.com/taekop),
-  [\#206](https://github.com/posit-dev/btw/issues/206)).
 
 ## btw 1.5.0
 

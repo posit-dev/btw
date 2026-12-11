@@ -64,12 +64,12 @@ withr::with_tempdir({
 #> <btw::BtwToolResult>
 #>  @ value  : chr "| path | type | size | modification_time |\n|------|------|------|-------------------|\n| mtcars.csv | file | 1"| __truncated__
 #>  @ error  : NULL
-#>  @ extra  :List of 2
+#>  @ extra  : List of 2
 #>  .. $ data   : tibble [1 × 4] (S3: tbl_df/tbl/data.frame)
 #>  ..  ..$ path             : 'fs_path' chr "mtcars.csv"
 #>  ..  ..$ type             : Factor w/ 8 levels "any","block_device",..: 7
 #>  ..  ..$ size             : 'fs_bytes' num 1.74K
-#>  ..  ..$ modification_time: POSIXct[1:1], format: "2026-11-02 18:42:20"
+#>  ..  ..$ modification_time: POSIXct[1:1], format: "2026-12-11 17:42:38"
 #>  .. $ display:List of 2
 #>  ..  ..$ title   : chr "Listed project files"
 #>  ..  ..$ markdown: chr "| path | type | size | modification_time |\n|------|------|------|-------------------|\n| mtcars.csv | file | 1"| __truncated__
