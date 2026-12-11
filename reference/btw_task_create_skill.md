@@ -44,8 +44,8 @@ btw_task_create_skill(
   calls, or use a `btw.md` project file for default chat client
   settings, like provider and model. We check the `client` argument,
   then the `btw.client` R option, and finally the `btw.md` project file
-  (falling back to user-level `btw.md` if needed), using only the client
-  definition from the first of these that is available.
+  (falling back to the user-level context file if needed), using only
+  the client definition from the first of these that is available.
 
 - mode:
 
@@ -88,7 +88,7 @@ Other task and agent functions:
 withr::with_envvar(list(ANTHROPIC_API_KEY = "example"), {
   btw_task_create_skill(mode = "tool", client = "anthropic")
 })
-#> Using model = "claude-sonnet-5".
+#> Using model = "claude-sonnet-5-5".
 #> # <ellmer::ToolDef> btw_task_create_skill(prompt, name)
 #> # @name: btw_task_create_skill
 #> # @description: Create a new skill for your project with interactive guidance.
@@ -96,6 +96,6 @@ withr::with_envvar(list(ANTHROPIC_API_KEY = "example"), {
 #> #
 #> function (prompt, name = NULL) 
 #> btw_task_create_skill_tool(prompt, name)
-#> <bytecode: 0x558294d811e8>
-#> <environment: 0x558294d80ab0>
+#> <bytecode: 0x58f2d49292b8>
+#> <environment: 0x58f2d492c978>
 ```

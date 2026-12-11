@@ -34,15 +34,18 @@ edit_btw_md(scope = NULL)
   - `"project"` (default): Creates/opens `btw.md` (by default) or
     `AGENTS.md` in the project root
 
-  - `"user"`: Opens your user-level `btw.md`. When multiple user-level
-    configuration files exist, `edit_btw_md("user")` asks which one to
-    open, indicating the file that
+  - `"user"`: Opens your user-level `btw.md`, or if only a user-level
+    `AGENTS.md` exists, that file. When multiple user-level context
+    files exist, `edit_btw_md("user")` asks which one to open,
+    indicating the file that
     [`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
     and
     [`btw_app()`](https://posit-dev.github.io/btw/reference/btw_client.md)
     load. When creating, `use_btw_md("user")` uses the recommended
-    `~/.btw/` location and offers to migrate an existing user-level
-    configuration found elsewhere.
+    `~/.btw/` location, offers to migrate an existing user-level
+    configuration found elsewhere, and asks for confirmation when
+    creating a `btw.md` would take priority over an existing user-level
+    `AGENTS.md`.
 
   - A directory path: Creates/opens `btw.md` in that directory
 
@@ -51,8 +54,9 @@ edit_btw_md(scope = NULL)
   For `edit_btw_md()`, `scope = NULL` (default) will find and open the
   context file that
   [`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
-  would use, searching first for `btw.md` and then `AGENTS.md` in the
-  project directory and then for `btw.md` in your home directory.
+  would use, searching first for `btw.md`, then `AGENTS.md`, then
+  `CLAUDE.md` in the project directory and then for a user-level
+  `btw.md` (or, if none exists, a user-level `AGENTS.md`).
 
 ## Value
 
@@ -93,8 +97,10 @@ files are used automatically by
 [`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
 and
 [`btw_app()`](https://posit-dev.github.io/btw/reference/btw_client.md):
-they look first for `btw.md` and then for `AGENTS.md`. If both files are
-present, only the `btw.md` file will be used.
+they look first for `btw.md`, then for `AGENTS.md`, and finally for
+`CLAUDE.md`. Only the first of these files found in your project is
+used. (`CLAUDE.md` files are included as instructions, but their YAML
+front matter is ignored.)
 
 Any time you start a chat client with
 [`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
@@ -182,8 +188,8 @@ for a list of available tools and tool groups.
 Here's an example `btw.md` file:
 
     ---
-    client: claude/claude-4-5-sonnet-latest
-    tools: [docs, env, files, git, ide, search, session, web]
+    client: posit/claude-sonnet-5-5
+    tools: [cran, docs, env, files, git, ide, sessioninfo, web]
     ---
 
     Follow these important style rules when writing R code:
@@ -228,15 +234,47 @@ For global configuration, btw uses a user-level `btw.md` file. A
 otherwise btw looks in `~/.btw/btw.md`, `~/.config/btw/btw.md`, and
 `tools::R_user_dir("btw")`, in that order (see
 [btw-config](https://posit-dev.github.io/btw/reference/btw-config.md)
-for the full picture, including skills and agents). `use_btw_md("user")`
-creates new configuration in the recommended `~/.btw/` directory, and
-offers to migrate an existing user-level configuration found elsewhere.
-When more than one user-level `btw.md` file exists,
-`edit_btw_md("user")` asks which one to open. Whichever user-level
-`btw.md` file is found is used by default when a project-specific
-`btw.md` file is not found. Note that btw only looks for a user-level
-`btw.md` if no project-specific `btw.md` or `AGENTS.md` file is present.
-It also does not look for `AGENTS.md` in your home directory.
+for the full picture, including skills and agents). If no user-level
+`btw.md` exists anywhere, btw falls back to a user-level `AGENTS.md` in
+the cross-tool `~/.agents/` directory. `use_btw_md("user")` creates new
+configuration in the recommended `~/.btw/` directory, offers to migrate
+an existing user-level configuration found elsewhere, and asks for
+confirmation when creating a `btw.md` would take priority over an
+existing user-level `AGENTS.md`. When more than one user-level context
+file exists, `edit_btw_md("user")` asks which one to open. To skip
+user-level context in a specific chat, use
+`path_btw = list(user = FALSE)` in
+[`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+or
+[`btw_app()`](https://posit-dev.github.io/btw/reference/btw_client.md),
+or change the default globally with the `btw.client.path_btw_user`
+option.
+
+The user-level `btw.md` file is used alongside your project's context
+file, not only when a project file is missing. When both are present,
+[`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+and
+[`btw_app()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+combine them:
+
+- `client` and `tools` from the project file are used when present;
+  otherwise the user-level values are used.
+
+- `options` from both files are merged, with project-level values taking
+  precedence.
+
+- The instructions in both files are included in the system prompt, with
+  the user-level instructions first.
+
+This lets you keep general preferences, such as a default model or
+coding style, in your user-level file and project details in the project
+file. The user-level file is also combined with a file you pass to the
+`path_btw` argument of
+[`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+or
+[`btw_app()`](https://posit-dev.github.io/btw/reference/btw_client.md);
+use `path_btw = list(project = path, user = FALSE)` to use only that
+file. Use `path_btw = FALSE` to start a chat without either file.
 
 ## Interactive Setup
 
@@ -265,7 +303,7 @@ withr::with_tempdir({
     use_btw_md(btw_md_tmp)
   })
 })
-#> ✔ Created /tmp/Rtmpvi9gW6/file20be2cb228da.md
+#> ✔ Created /tmp/RtmplkPR8p/file1e7e52a37dea.md
 #> ℹ See `?btw::btw_client()` for format details
 #> ℹ See `?btw::btw_tools()` for available tools
 #> ℹ Call `btw::btw_task_create_btw_md()` to use an LLM to help you initialize the

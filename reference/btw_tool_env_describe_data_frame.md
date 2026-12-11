@@ -84,7 +84,7 @@ btw_tool_env_describe_data_frame(mtcars)
 #> <btw::BtwToolResult>
 #>  @ value  : chr "```json\n{\"n_cols\":11,\"n_rows\":32,\"groups\":[],\"class\":\"data.frame\",\"columns\":{\"mpg\":{\"variable\""| __truncated__
 #>  @ error  : NULL
-#>  @ extra  :List of 2
+#>  @ extra  : List of 2
 #>  .. $ data   :'data.frame':  32 obs. of  11 variables:
 #>  ..  ..$ mpg : num [1:32] 21 21 22.8 21.4 18.7 18.1 14.3 24.4 22.8 19.2 ...
 #>  ..  ..$ cyl : num [1:32] 6 6 4 6 8 6 8 4 4 6 ...

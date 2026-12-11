@@ -60,6 +60,6 @@ withr::with_tempdir({
   # What the LLM sees
   cat(res@value)
 })
-#> Created commit: 06e142c
+#> Created commit: a120f3d
 #> Message: Initial commit
 ```

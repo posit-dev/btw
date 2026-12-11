@@ -1,7 +1,7 @@
 # Tool: Compute package test coverage
 
 Compute test coverage for an R package using
-[`covr::package_coverage()`](http://covr.r-lib.org/reference/package_coverage.md).
+[`covr::package_coverage()`](https://covr.r-lib.org/reference/package_coverage.html).
 Returns either a file-level summary for the entire package or line-level
 details for a specific file.
 

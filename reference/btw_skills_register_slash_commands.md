@@ -1,8 +1,9 @@
 # Register skill slash commands in a chat
 
 Registers a slash command for every skill discovered by the skill tool,
-using the chat handle returned by `shinychat::chat_server()`. Requires
-shinychat 0.4.0.9000 or later.
+using the chat handle returned by
+[`shinychat::chat_server()`](https://posit-dev.github.io/shinychat/r/reference/chat_app.html).
+Requires shinychat 0.4.0.9000 or later.
 
 Each skill is registered under its own name, e.g. `/skill-creator`. When
 the user submits the command, btw sends the skill's full instructions to
@@ -22,9 +23,10 @@ hyphens. Skills with other names are skipped with a warning, as are
 skills whose names match btw's own `/btw-*` slash commands and any names
 passed to `reserved`.
 
-Because `shinychat::chat_server()` must be called from within a Shiny
-app, this function can't be demonstrated with a runnable example. Inside
-your app's server function:
+Because
+[`shinychat::chat_server()`](https://posit-dev.github.io/shinychat/r/reference/chat_app.html)
+must be called from within a Shiny app, this function can't be
+demonstrated with a runnable example. Inside your app's server function:
 
     server <- shinychat::chat_server("chat", client = ellmer::chat_openai())
     btw_skills_register_slash_commands(server)
@@ -39,7 +41,8 @@ btw_skills_register_slash_commands(chat, reserved = character())
 
 - chat:
 
-  The chat handle returned by `shinychat::chat_server()`.
+  The chat handle returned by
+  [`shinychat::chat_server()`](https://posit-dev.github.io/shinychat/r/reference/chat_app.html).
 
 - reserved:
 

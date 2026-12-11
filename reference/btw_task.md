@@ -12,7 +12,7 @@ Task files use the same format as `btw.md` files:
     ---
     client:
       provider: anthropic
-      model: claude-sonnet-4
+      model: claude-sonnet-5-5
     tools: [docs, files]
     ---
 
@@ -122,8 +122,8 @@ Analyze the {{ package_name }} package and create a summary.
 
 # Task with template interpolation
 btw_task(tmp_task_file, package_name = "dplyr", mode = "tool")
-#> # <ellmer::ToolDef> btw_task_file20be4ad59e53(prompt)
-#> # @name: btw_task_file20be4ad59e53
+#> # <ellmer::ToolDef> btw_task_file1e7e61fbeca5(prompt)
+#> # @name: btw_task_file1e7e61fbeca5
 #> # @description: Analyze the dplyr package and create a summary.
 #> # @convert: TRUE
 #> #
@@ -144,8 +144,8 @@ btw_task(tmp_task_file, package_name = "dplyr", mode = "tool")
 #>         this_client$chat("Please complete the task as instructed.")
 #>     }
 #> }
-#> <bytecode: 0x55828f08fb50>
-#> <environment: 0x55828efea1c0>
+#> <bytecode: 0x58f2c889e060>
+#> <environment: 0x58f2c88904f8>
 
 # Include additional context
 btw_task(
@@ -154,8 +154,8 @@ btw_task(
   mtcars,  # Additional context
   mode = "tool"
 )
-#> # <ellmer::ToolDef> btw_task_file20be4ad59e53(prompt)
-#> # @name: btw_task_file20be4ad59e53
+#> # <ellmer::ToolDef> btw_task_file1e7e61fbeca5(prompt)
+#> # @name: btw_task_file1e7e61fbeca5
 #> # @description: Analyze the ggplot2 package and create a summary.
 #> # @convert: TRUE
 #> #
@@ -176,6 +176,6 @@ btw_task(
 #>         this_client$chat("Please complete the task as instructed.")
 #>     }
 #> }
-#> <bytecode: 0x55828f08fb50>
-#> <environment: 0x558297ed47d0>
+#> <bytecode: 0x58f2c889e060>
+#> <environment: 0x58f2d627efd0>
 ```

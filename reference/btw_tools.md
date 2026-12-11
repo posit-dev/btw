@@ -158,7 +158,7 @@ The `chat` input is returned invisibly.
 ``` r
 # requires an ANTHROPIC_API_KEY
 ch <- ellmer::chat_anthropic()
-#> Using model = "claude-sonnet-5".
+#> Using model = "claude-sonnet-5-5".
 
 # register all of the available tools
 ch1 <- ch$clone()

@@ -1,6 +1,137 @@
 # Changelog
 
+## btw 1.5.1
+
+### New features
+
+- [`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+  and
+  [`btw_app()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+  now fall back to a user-level `AGENTS.md` in the cross-tool
+  `~/.agents/` directory when no user-level `btw.md` exists, mirroring
+  the project-level precedence `btw.md` \> `AGENTS.md`.
+  [`edit_btw_md()`](https://posit-dev.github.io/btw/reference/use_btw_md.md)
+  and
+  [`use_btw_md()`](https://posit-dev.github.io/btw/reference/use_btw_md.md)
+  are aware of the new fallback, e.g. `use_btw_md("user")` asks before
+  creating a `btw.md` that would take priority over an existing
+  `AGENTS.md` ([\#226](https://github.com/posit-dev/btw/issues/226)).
+
+- The `path_btw` argument of
+  [`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+  and
+  [`btw_app()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+  now also accepts a named list with `project` and/or `user` fields,
+  each `TRUE` (search the default locations), `FALSE` (skip that scope),
+  or a path to a specific file; a missing field keeps the default for
+  that scope. For example, `path_btw = list(user = FALSE)` skips
+  user-level context for a single chat, and
+  `path_btw = list(project = FALSE)` uses only user-level context. The
+  new `btw.client.path_btw_project` and `btw.client.path_btw_user`
+  options set the global defaults for each scope
+  ([\#226](https://github.com/posit-dev/btw/issues/226)). A scalar path
+  keeps its previous meaning: it selects the project context file and is
+  still combined with the user-level context, equivalent to
+  `list(project = path)`; use `list(project = path, user = FALSE)` to
+  use only that file.
+
+- Package tests now support a compact reporter that shows per-file
+  progress, timing, warning and failure details, and final counts.
+  `btw pkg test` uses it by default, while
+  [`btw_tool_pkg_test()`](https://posit-dev.github.io/btw/reference/btw_tool_pkg_test.md)
+  defaults to concise output for non-streaming clients; both accept
+  other testthat reporter names
+  ([\#220](https://github.com/posit-dev/btw/issues/220)).
+
+- New vignettes:
+  [`vignette("btw-md")`](https://posit-dev.github.io/btw/articles/btw-md.md)
+  explains the `btw.md` configuration format, and
+  [`vignette("custom-agents")`](https://posit-dev.github.io/btw/articles/custom-agents.md)
+  builds on it to create custom agents.
+
+### Bug fixes
+
+- btw 1.5.0 errored when rendering help pages and searching package NEWS
+  when installed alongside S7 \>= 1.0.0, which leaves a placeholder
+  binding for the generic in the package namespace when an S7 method is
+  registered for a base generic. In value position —
+  e.g. `map_chr(x, as.character)` — the placeholder shadowed
+  [`base::as.character()`](https://rdrr.io/r/base/character.html). btw
+  now removes these placeholders at load time via `S7_on_build()`, and
+  the affected call sites use
+  [`base::as.character()`](https://rdrr.io/r/base/character.html)
+  explicitly ([\#240](https://github.com/posit-dev/btw/issues/240)).
+
+- Provider built-in tools (e.g. `web_search` and `web_fetch`) are now
+  annotated in place instead of being wrapped in a `BtwToolBuiltIn`
+  subclass. The subclass could not be created in the installed package
+  because S7 \>= 1.0.0 requires parent classes from other packages to be
+  exported and ellmer does not export `ToolBuiltIn`, which disabled
+  built-in tool metadata in
+  [`btw_app()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+  and produced an `R CMD check` note. Tool metadata is unchanged:
+  built-in tools carry a `btw_group = "built-in"` annotation with a
+  `title`, icon, and read-only/open-world hints.
+
+- `path_find_in_project()` now stops its upward search at the home
+  directory
+  ([`fs::path_home()`](https://fs.r-lib.org/reference/path_expand.html)
+  or
+  [`fs::path_home_r()`](https://fs.r-lib.org/reference/path_expand.html),
+  which differ on Windows), so files like `~/AGENTS.md` or `~/CLAUDE.md`
+  are no longer picked up as project context when the working directory
+  is under `~` but outside a project. Home-level files are used only by
+  the user-level lookup, which also fixes `~/btw.md` instructions being
+  included twice — once as the project file and once as the user-level
+  config ([\#225](https://github.com/posit-dev/btw/issues/225)).
+
+- `btw_client(path_btw = ...)` no longer duplicates instructions when
+  `path_btw` is set explicitly to the same file as the user-level
+  `btw.md` ([\#225](https://github.com/posit-dev/btw/issues/225)).
+
+- The project-root detection in `path_find_in_project()` now checks for
+  `*.Rproj` files in the directory being searched. Previously, a stray
+  `*.Rproj` file in the session’s working directory could stop the
+  search early, and project roots marked only by an `*.Rproj` file could
+  be walked past ([\#225](https://github.com/posit-dev/btw/issues/225)).
+
+- [`btw_mcp_server()`](https://posit-dev.github.io/btw/reference/mcp.md)
+  no longer errors when `tools` is a character vector naming more than
+  one tool group, e.g. `btw_mcp_server(c("docs", "env", "sessioninfo"))`
+  ([@taekop](https://github.com/taekop),
+  [\#206](https://github.com/posit-dev/btw/issues/206)).
+
+- The `btw.md` template created by
+  [`use_btw_md()`](https://posit-dev.github.io/btw/reference/use_btw_md.md)
+  now uses the current `cran` and `sessioninfo` tool group names instead
+  of the deprecated `search` and `session` aliases.
+
+- [`?use_btw_md`](https://posit-dev.github.io/btw/reference/use_btw_md.md)
+  now correctly describes how a user-level `btw.md` is combined with a
+  project’s context file: `client` and `tools` fall back to user-level
+  values, `options` are merged, and both sets of instructions are
+  included.
+
+### Other changes
+
+- Updates for compatibility with S7 \> 0.2.2.
+
+- Documentation examples, the `btw.md` front matter in the
+  [`btw_task_create_btw_md()`](https://posit-dev.github.io/btw/reference/btw_task_create_btw_md.md)
+  prompt, and the
+  [`btw_client()`](https://posit-dev.github.io/btw/reference/btw_client.md)
+  error message now use `claude-sonnet-5-5` instead of `claude-sonnet-4`
+  and `claude-sonnet-4-20250514`, which Anthropic retired on 2026-06-15.
+  The Bedrock examples now use current model ids as well
+  ([\#241](https://github.com/posit-dev/btw/issues/241)).
+
+- Skill listings in the system prompt now use compact YAML-style entries
+  instead of `<skill>` XML blocks, reducing prompt tokens while
+  conveying the same information.
+
 ## btw 1.5.0
+
+CRAN release: 2026-09-09
 
 ### New features
 
