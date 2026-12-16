@@ -1,5 +1,6 @@
 # btw (development version)
 
+* `btw pkg check` and `btw_tool_pkg_check()` gain a `--no-tests`/`no_tests` option that passes `--no-tests` to `R CMD check`, useful when the test suite was run separately and you only want the other checks.
 # btw 1.5.1
 
 ## New features

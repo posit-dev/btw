@@ -91,22 +91,28 @@ Use this after adding or modifying roxygen2 comments in your R code. The tool mo
 #' @param pkg Path to package directory. Defaults to '.'. Must be within
 #'   current working directory.
 #' @inheritParams btw_tool_docs_package_news
+#' @param no_tests If `TRUE`, skip tests during the check by passing
+#'   `args = "--no-tests"` to `R CMD check`, e.g. when tests were run
+#'   separately and you only want the other checks.
 #'
 #' @returns The output from [devtools::check()].
 #'
 #' @seealso [btw_tools()]
 #' @family pkg tools
 #' @export
-btw_tool_pkg_check <- function(pkg = ".", `_intent`) {}
+btw_tool_pkg_check <- function(pkg = ".", no_tests = FALSE, `_intent`) {}
 
-btw_tool_pkg_check_impl <- function(pkg = ".") {
+btw_tool_pkg_check_impl <- function(pkg = ".", no_tests = FALSE) {
   check_string(pkg)
   check_path_within_current_wd(pkg)
+  check_bool(no_tests)
 
   withr::local_envvar(TESTTHAT_PROBLEMS = "false")
+  args <- if (isTRUE(no_tests)) 'args = "--no-tests", ' else ""
   code <- sprintf(
-    'devtools::check(pkg = "%s", remote = TRUE, cran = TRUE, manual = FALSE, quiet = FALSE, error_on = "never")',
-    pkg
+    'devtools::check(pkg = "%s", %sremote = TRUE, cran = TRUE, manual = FALSE, quiet = FALSE, error_on = "never")',
+    pkg,
+    args
   )
 
   btw_tool_run_r_impl(code)
@@ -131,7 +137,9 @@ Runs devtools::check(). Use this tool when you want to:
 
 This tool runs with CRAN-like settings and can take one or more minutes to complete. It always completes and reports findings even if errors are found.
 
-For iterative development, use the `btw_tool_pkg_test` if available or `devtools::test()` to run only the test suite for faster feedback.",
+For iterative development, use the `btw_tool_pkg_test` if available or `devtools::test()` to run only the test suite for faster feedback.
+
+Set `no_tests = TRUE` to skip tests during the check (`R CMD check --no-tests`), e.g. when tests were run separately and you only want the other checks.",
       annotations = ellmer::tool_annotations(
         title = "Checking package",
         read_only_hint = FALSE,
@@ -141,6 +149,10 @@ For iterative development, use the `btw_tool_pkg_test` if available or `devtools
       arguments = list(
         pkg = ellmer::type_string(
           "Path to package directory. Defaults to '.'. Must be within current working directory.",
+          required = FALSE
+        ),
+        no_tests = ellmer::type_boolean(
+          "If TRUE, skip tests during the check (R CMD check --no-tests), e.g. when tests were run separately.",
           required = FALSE
         )
       )

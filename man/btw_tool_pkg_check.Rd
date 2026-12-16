@@ -4,11 +4,15 @@
 \alias{btw_tool_pkg_check}
 \title{Tool: Run R CMD check on a package}
 \usage{
-btw_tool_pkg_check(pkg = ".", `_intent` = "")
+btw_tool_pkg_check(pkg = ".", no_tests = FALSE, `_intent` = "")
 }
 \arguments{
 \item{pkg}{Path to package directory. Defaults to '.'. Must be within
 current working directory.}
+
+\item{no_tests}{If \code{TRUE}, skip tests during the check by passing
+\code{args = "--no-tests"} to \verb{R CMD check}, e.g. when tests were run
+separately and you only want the other checks.}
 
 \item{_intent}{An optional string describing the intent of the tool use.
 When the tool is used by an LLM, the model will use this argument to

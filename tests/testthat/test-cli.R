@@ -235,11 +235,19 @@ test_that("btw pkg document with --path", {
 })
 
 test_that("btw pkg check calls check impl", {
+  args <- NULL
   local_mocked_bindings(
-    btw_tool_pkg_check_impl = function(pkg) "R CMD check passed."
+    btw_tool_pkg_check_impl = function(pkg, no_tests = FALSE) {
+      args <<- list(pkg = pkg, no_tests = no_tests)
+      "R CMD check passed."
+    }
   )
   env <- run_btw_quietly("pkg", "check")
   expect_equal(env$path, ".")
+  expect_false(args$no_tests)
+
+  run_btw_quietly("pkg", "check", "--no-tests")
+  expect_true(args$no_tests)
 })
 
 test_that("btw pkg test help explains reporter trade-offs", {

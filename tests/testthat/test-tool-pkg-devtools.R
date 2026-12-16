@@ -133,6 +133,29 @@ test_that("btw_tool_pkg_check validates pkg argument", {
   expect_error(btw_tool_pkg_check_impl(NULL))
 })
 
+test_that("btw_tool_pkg_check can skip tests", {
+  local_mocked_bindings(
+    btw_tool_run_r_impl = function(code) {
+      BtwRunToolResult(
+        value = list(ContentOutput(text = "R CMD check output")),
+        extra = list(
+          code = code,
+          status = "success",
+          data = NULL,
+          contents = list()
+        )
+      )
+    }
+  )
+
+  result <- btw_tool_pkg_check_impl(".", no_tests = TRUE)
+  expect_match(result@extra$code, 'args = "--no-tests"')
+
+  # Default behavior is unchanged
+  result <- btw_tool_pkg_check_impl(".")
+  expect_no_match(result@extra$code, "--no-tests")
+})
+
 # Test btw_tool_pkg_test -------------------------------------------------------
 
 test_that("btw_tool_pkg_test constructs correct code without filter", {

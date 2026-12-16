@@ -290,8 +290,8 @@ btw_pkg_document <- function(path) {
   btw_output(btw:::btw_tool_pkg_document_impl(path))
 }
 
-btw_pkg_check <- function(path) {
-  btw_output(btw:::btw_tool_pkg_check_impl(path))
+btw_pkg_check <- function(path, no_tests = FALSE) {
+  btw_output(btw:::btw_tool_pkg_check_impl(path, no_tests))
 }
 
 btw_pkg_test <- function(path, filter, reporter) {
@@ -949,7 +949,9 @@ switch(
 
       #| title: Run R CMD check
       check = {
-        tryCatch(btw_pkg_check(path), error = btw_error)
+        #| description: Skip tests during the check (R CMD check --no-tests).
+        no_tests <- FALSE
+        tryCatch(btw_pkg_check(path, no_tests), error = btw_error)
       },
 
       #| title: Run package tests
