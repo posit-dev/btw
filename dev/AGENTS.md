@@ -86,7 +86,7 @@ The package has three main layers:
     [`btw_this()`](https://posit-dev.github.io/btw/dev/reference/btw_this.md)
     S3 generic dispatches to type-specific methods that know how to
     describe data frames, functions, environments, packages, etc.
-3.  **Tool System** - ~20 individual tools that can be registered with
+3.  **Tool System** - \~20 individual tools that can be registered with
     ellmer chats or MCP servers to give LLMs active capabilities beyond
     passive context
 4.  **Agents** - `btw_task_*()` functions provide guided workflows for

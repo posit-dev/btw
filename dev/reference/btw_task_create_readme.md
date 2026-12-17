@@ -85,6 +85,6 @@ withr::with_envvar(list(ANTHROPIC_API_KEY = "example"), {
 #> #
 #> function (prompt) 
 #> btw_task_create_readme_tool(prompt)
-#> <bytecode: 0x5bfbaafcbad0>
-#> <environment: 0x5bfbaafcb4b0>
+#> <bytecode: 0x5bba3b03d400>
+#> <environment: 0x5bba3b040bd8>
 ```

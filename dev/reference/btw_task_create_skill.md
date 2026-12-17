@@ -96,6 +96,6 @@ withr::with_envvar(list(ANTHROPIC_API_KEY = "example"), {
 #> #
 #> function (prompt, name = NULL) 
 #> btw_task_create_skill_tool(prompt, name)
-#> <bytecode: 0x5bfbae463970>
-#> <environment: 0x5bfbae467068>
+#> <bytecode: 0x5bba3b581398>
+#> <environment: 0x5bba3b5869b0>
 ```

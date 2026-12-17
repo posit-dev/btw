@@ -66,13 +66,13 @@ withr::with_tempdir({
 })
 #> message: Update hello.md
 #> author: R Example <ex@example.com>
-#> time: 2026-12-11 17:42:40
+#> time: 2026-12-17 16:11:11
 #> n_files: 1
-#> commit: d9512d9
+#> commit: abaa073
 #> 
 #> message: Initial commit
 #> author: R Example <ex@example.com>
-#> time: 2026-12-11 17:42:40
+#> time: 2026-12-17 16:11:11
 #> n_files: 1
-#> commit: 1f2507b
+#> commit: b0ba699
 ```

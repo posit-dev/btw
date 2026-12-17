@@ -8,7 +8,7 @@ documentation.
 ## Usage
 
 ``` r
-btw_tool_pkg_check(pkg = ".", `_intent` = "")
+btw_tool_pkg_check(pkg = ".", no_tests = FALSE, `_intent` = "")
 ```
 
 ## Arguments
@@ -17,6 +17,12 @@ btw_tool_pkg_check(pkg = ".", `_intent` = "")
 
   Path to package directory. Defaults to '.'. Must be within current
   working directory.
+
+- no_tests:
+
+  If `TRUE`, skip tests during the check by passing
+  `args = "--no-tests"` to `R CMD check`, e.g. when tests were run
+  separately and you only want the other checks.
 
 - \_intent:
 

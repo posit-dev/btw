@@ -55,7 +55,7 @@ withr::with_tempdir({
   # What the LLM sees
   cat(btw_tool_git_branch_list()@value)
 })
-#> feature-1 [2026-12-11 17:42:40] 
-#> feature-2 [2026-12-11 17:42:40] 
-#> master [2026-12-11 17:42:40] 
+#> feature-1 [2026-12-17 16:11:10] 
+#> feature-2 [2026-12-17 16:11:10] 
+#> master [2026-12-17 16:11:10] 
 ```

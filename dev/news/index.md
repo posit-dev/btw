@@ -2,7 +2,11 @@
 
 ## btw (development version)
 
-## btw 1.5.1
+- `btw pkg check` and
+  [`btw_tool_pkg_check()`](https://posit-dev.github.io/btw/dev/reference/btw_tool_pkg_check.md)
+  gain a `--no-tests`/`no_tests` option that passes `--no-tests` to
+  `R CMD check`, useful when the test suite was run separately and you
+  only want the other checks. \# btw 1.5.1
 
 ### New features
 

@@ -91,6 +91,6 @@ withr::with_envvar(list(ANTHROPIC_API_KEY = "example"), {
 #> #
 #> function (prompt, path = NULL) 
 #> task_create_btw_md_tool(prompt, path)
-#> <bytecode: 0x5bfbab7d5e28>
-#> <environment: 0x5bfbab7d5648>
+#> <bytecode: 0x5bba3b3d7060>
+#> <environment: 0x5bba3b3da5d0>
 ```
