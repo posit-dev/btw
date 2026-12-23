@@ -1638,3 +1638,290 @@ describe("deduplicate_names()", {
     )
   })
 })
+
+# btw.md options at tool execution time ---------------------------------------
+
+describe("btw_client() applies btw.md options when tools run", {
+  withr::local_envvar(list(ANTHROPIC_API_KEY = "beep"))
+
+  it("applies run_r plot_size and plot_aspect_ratio from btw.md", {
+    skip_if_not_installed("evaluate")
+
+    btw_md <- withr::local_tempfile(fileext = ".md")
+    writeLines(
+      con = btw_md,
+      c(
+        "---",
+        "tools: [run_r]",
+        "options:",
+        "  run_r:",
+        "    enabled: true",
+        "    plot_size: 512",
+        '    plot_aspect_ratio: "1:1"',
+        "---"
+      )
+    )
+
+    withr::local_options(
+      btw.run_r.plot_size = NULL,
+      btw.run_r.plot_aspect_ratio = NULL
+    )
+    chat <- btw_client(
+      path_btw = list(project = btw_md, user = FALSE),
+      path_llms_txt = FALSE
+    )
+
+    expect_null(getOption("btw.run_r.plot_size"))
+
+    tool_run_r <- chat$get_tools()[["btw_tool_run_r"]]
+    res <- tool_run_r(code = "plot(1:10)", `_intent` = "test")
+    is_inline_img <- function(x) {
+      S7::S7_inherits(x, ellmer::ContentImageInline)
+    }
+    img <- Filter(is_inline_img, res@value)[[1]]
+    raw_bytes <- jsonlite::base64_dec(img@data)
+    width <- sum(as.integer(raw_bytes[17:20]) * 256^(3:0))
+    height <- sum(as.integer(raw_bytes[21:24]) * 256^(3:0))
+
+    expect_equal(width, 512)
+    expect_equal(height, 512)
+    expect_null(getOption("btw.run_r.plot_size"))
+  })
+
+  it("applies btw.md options to passed tools and restores on error", {
+    btw_md <- withr::local_tempfile(fileext = ".md")
+    writeLines(
+      con = btw_md,
+      c(
+        "---",
+        "options:",
+        "  custom:",
+        '    value: "from-btw-md"',
+        "---"
+      )
+    )
+
+    probe_tool <- ellmer::tool(
+      function(fail = FALSE) {
+        if (fail) {
+          stop("tool failed")
+        }
+        getOption("btw.custom.value")
+      },
+      name = "probe_tool",
+      description = "Probe option value",
+      arguments = list(
+        fail = ellmer::type_boolean("Whether to fail", required = FALSE)
+      )
+    )
+
+    withr::local_options(btw.custom.value = "outside")
+    chat <- btw_client(
+      tools = list(probe_tool),
+      path_btw = list(project = btw_md, user = FALSE),
+      path_llms_txt = FALSE
+    )
+
+    expect_equal(getOption("btw.custom.value"), "outside")
+    wrapped_tool <- chat$get_tools()[["probe_tool"]]
+    expect_equal(wrapped_tool(), "from-btw-md")
+    expect_equal(getOption("btw.custom.value"), "outside")
+
+    expect_error(wrapped_tool(fail = TRUE), "tool failed")
+    expect_equal(getOption("btw.custom.value"), "outside")
+  })
+
+  it("applies github.allow from btw.md when btw_tool_github runs", {
+    skip_if_not_installed("gh")
+    local_enable_tools()
+    local_mocked_bindings(
+      gh = function(endpoint, ...) list(endpoint = endpoint),
+      .package = "gh"
+    )
+    local_mocked_bindings(
+      get_github_repo = function(...) {
+        new_environment(list(owner = "posit-dev", repo = "btw"))
+      }
+    )
+
+    fictional_endpoint <- "GET /repos/owner/repo/xyz-btw-md-endpoint"
+    btw_md <- withr::local_tempfile(fileext = ".md")
+    writeLines(
+      con = btw_md,
+      c(
+        "---",
+        "tools: [github]",
+        "options:",
+        "  github:",
+        "    allow:",
+        sprintf('      - "%s"', fictional_endpoint),
+        "---"
+      )
+    )
+
+    withr::local_options(btw.github.allow = NULL)
+    chat <- btw_client(
+      path_btw = list(project = btw_md, user = FALSE),
+      path_llms_txt = FALSE
+    )
+
+    expect_null(getOption("btw.github.allow"))
+    gh_tool <- chat$get_tools()[["btw_tool_github"]]
+    res <- gh_tool(
+      code = sprintf('gh("%s")', fictional_endpoint),
+      `_intent` = "test"
+    )
+    expect_equal(res@extra$data$endpoint, fictional_endpoint)
+    expect_null(getOption("btw.github.allow"))
+  })
+
+  it("applies max_wait_for_page_load_s from btw.md", {
+    local_enable_tools()
+    timeout_captured <- NULL
+    local_mocked_bindings(
+      check_installed = function(...) NULL,
+      .package = "rlang"
+    )
+    local_mocked_bindings(
+      read_url_main_content = function(url, timeout = 10) {
+        timeout_captured <<- timeout
+        "<html><body>Test</body></html>"
+      },
+      pandoc_html_simplify = function(html) "Test"
+    )
+
+    btw_md <- withr::local_tempfile(fileext = ".md")
+    writeLines(
+      con = btw_md,
+      c(
+        "---",
+        "tools: [web]",
+        "options:",
+        "  max_wait_for_page_load_s: 42",
+        "---"
+      )
+    )
+
+    withr::local_options(btw.max_wait_for_page_load_s = NULL)
+    chat <- btw_client(
+      path_btw = list(project = btw_md, user = FALSE),
+      path_llms_txt = FALSE
+    )
+
+    expect_null(getOption("btw.max_wait_for_page_load_s"))
+    web_tool <- chat$get_tools()[["btw_tool_web_read_url"]]
+    web_tool(url = "https://example.com", `_intent` = "test")
+    expect_equal(timeout_captured, 42)
+    expect_null(getOption("btw.max_wait_for_page_load_s"))
+  })
+
+  it("merges options when btw_client() wraps an existing client", {
+    btw_md_1 <- withr::local_tempfile(fileext = ".md")
+    writeLines(
+      con = btw_md_1,
+      c(
+        "---",
+        "options:",
+        "  custom:",
+        '    first: "one"',
+        '    shared: "from-first"',
+        "---"
+      )
+    )
+
+    btw_md_2 <- withr::local_tempfile(fileext = ".md")
+    writeLines(
+      con = btw_md_2,
+      c(
+        "---",
+        "options:",
+        "  custom:",
+        '    shared: "from-second"',
+        "---"
+      )
+    )
+
+    probe_tool <- ellmer::tool(
+      function() {
+        list(
+          first = getOption("btw.custom.first"),
+          shared = getOption("btw.custom.shared")
+        )
+      },
+      name = "probe_tool",
+      description = "Probe merged options"
+    )
+
+    chat <- btw_client(
+      tools = list(probe_tool),
+      path_btw = list(project = btw_md_1, user = FALSE),
+      path_llms_txt = FALSE
+    )
+    chat <- btw_client(
+      client = chat,
+      tools = FALSE,
+      path_btw = list(project = btw_md_2, user = FALSE),
+      path_llms_txt = FALSE
+    )
+
+    res <- chat$get_tools()[["probe_tool"]]()
+    expect_equal(res, list(first = "one", shared = "from-second"))
+  })
+
+  it("does not shadow formal params named .btw_tool_fun or .btw_tool_options", {
+    btw_md <- withr::local_tempfile(fileext = ".md")
+    writeLines(
+      con = btw_md,
+      c(
+        "---",
+        "options:",
+        "  custom:",
+        '    value: "from-btw-md"',
+        "---"
+      )
+    )
+
+    shadow_tool <- ellmer::tool(
+      function(.btw_tool_fun, .btw_tool_options) {
+        list(
+          fun = .btw_tool_fun,
+          options = .btw_tool_options,
+          opt = getOption("btw.custom.value")
+        )
+      },
+      name = "shadow_tool",
+      description = "Tool with colliding param names",
+      arguments = list(
+        .btw_tool_fun = ellmer::type_string("First"),
+        .btw_tool_options = ellmer::type_string("Second")
+      )
+    )
+
+    chat <- btw_client(
+      tools = list(shadow_tool),
+      path_btw = list(project = btw_md, user = FALSE),
+      path_llms_txt = FALSE
+    )
+
+    res <- chat$get_tools()[["shadow_tool"]](
+      .btw_tool_fun = "arg1",
+      .btw_tool_options = "arg2"
+    )
+    expect_equal(
+      res,
+      list(fun = "arg1", options = "arg2", opt = "from-btw-md")
+    )
+  })
+
+  it("leaves ToolBuiltIn objects unchanged in wrap_tools_with_options()", {
+    skip_if(is.null(ellmer_ToolBuiltIn()), "ellmer ToolBuiltIn not available")
+
+    ch <- ellmer::chat_anthropic()
+    ToolBuiltIn <- ellmer_ToolBuiltIn()
+    mock_tool <- ToolBuiltIn(name = "web_search", json = list(type = "test"))
+    ch$set_tools(list(mock_tool))
+
+    expect_no_error(wrap_tools_with_options(ch, list(btw.test = TRUE)))
+    expect_s3_class(ch$get_tools()[[1]], "ellmer::ToolBuiltIn")
+  })
+})
