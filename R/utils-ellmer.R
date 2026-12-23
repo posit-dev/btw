@@ -265,3 +265,59 @@ wrap_built_in_tools <- function(client) {
   client$set_tools(tools)
   invisible(client)
 }
+
+wrap_tools_with_options <- function(client, options) {
+  if (length(options) == 0) {
+    return(invisible(client))
+  }
+
+  tools <- client$get_tools()
+  if (length(tools) == 0) {
+    return(invisible(client))
+  }
+
+  tools <- map(tools, wrap_tool_with_options, options = options)
+  client$set_tools(tools)
+  invisible(client)
+}
+
+wrap_tool_with_options <- function(tool, options) {
+  if (!inherits(tool, "ellmer::ToolDef") || length(options) == 0) {
+    return(tool)
+  }
+
+  tool_fun <- S7::S7_data(tool)
+  tool_env <- fn_env(tool_fun)
+  if (
+    env_has(tool_env, ".btw_tool_fun") &&
+      env_has(tool_env, ".btw_tool_options")
+  ) {
+    options <- utils::modifyList(
+      tool_env$.btw_tool_options,
+      options,
+      keep.null = TRUE
+    )
+    tool_fun <- tool_env$.btw_tool_fun
+  }
+
+  env <- new_environment(
+    list(.btw_tool_fun = tool_fun, .btw_tool_options = options),
+    parent = ns_env("btw")
+  )
+  wrapped_tool <- new_function(
+    fn_fmls(tool_fun),
+    expr({
+      withr::local_options(
+        base::environment(base::sys.function())$.btw_tool_options
+      )
+      base::do.call(
+        base::environment(base::sys.function())$.btw_tool_fun,
+        base::as.list(base::match.call())[-1L],
+        envir = base::parent.frame()
+      )
+    }),
+    env = env
+  )
+  S7::S7_data(tool) <- wrapped_tool
+  tool
+}

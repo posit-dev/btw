@@ -1,5 +1,7 @@
 # btw (development version)
 
+* Options set under `options:` in `btw.md` (such as `run_r.plot_size`, `files_search.extensions`, `github.allow`, and `max_wait_for_page_load_s`) now remain active when a `btw_client()` or `btw_app()` chat invokes tools (#224).
+
 * `btw pkg check` and `btw_tool_pkg_check()` gain a `--no-tests`/`no_tests` option that passes `--no-tests` to `R CMD check`, useful when the test suite was run separately and you only want the other checks.
 # btw 1.5.1
 
