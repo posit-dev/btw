@@ -1,5 +1,6 @@
 skip_if_not_installed("RSQLite")
 skip_if_no_shinychat_v05()
+withr::local_envvar(BTW_HISTORY_RETENTION_DAYS = "-1")
 # Avoid Shiny's attachment banner when the history tests first use Shinychat.
 suppressPackageStartupMessages(withr::local_package("shiny"))
 
